@@ -24,9 +24,13 @@ public class Cliente {
 	private Integer idCliente;
 	
 	@Column(name = "razon_social")
-	private String razonSocialre; 
+	private String razonSocial; 
 	
 	@Column(name = "ruc")
 	private String ruc;
+	
+	public String toString() {
+		return razonSocial;
+		}
 	
 }

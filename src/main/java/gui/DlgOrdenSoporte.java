@@ -196,7 +196,8 @@ public class DlgOrdenSoporte extends JDialog implements ActionListener {
 
 		habilitarEntradas(false);
 		habilitarBotones(true);
-		cargarComboBoxActividad();
+		cargarTecnicos();
+		cargarClientes();
 	}
 
 	public void actionPerformed(ActionEvent arg0) {
@@ -269,9 +270,38 @@ public class DlgOrdenSoporte extends JDialog implements ActionListener {
 		txtNroOrdenSoporte.requestFocus();
 	}
 
-	void cargarComboBoxActividad() {
+	void cargarTecnicos() {
 
+		EntityManager manager = JPAUtil.getEntityManager();
+		String jpql = "select t from Tecnico t";
+		
+		try {
+			List<Tecnico> lstTecnicos = manager.createQuery(jpql, Tecnico.class).getResultList();
+			
+			for (Tecnico tecnico : lstTecnicos) {
+				cboTecnicos.addItem(tecnico);
+			}
+		} finally {
+			manager.close();
+		}
 	}
+	void cargarClientes() {
+
+		EntityManager manager = JPAUtil.getEntityManager();
+		String jpql = "select c from Cliente c";
+		
+		try {
+			List<Cliente> lstClientes = manager.createQuery(jpql, Cliente.class).getResultList();
+			
+			for (Cliente cliente: lstClientes) {
+				cboClientes.addItem(cliente);
+			}
+		} finally {
+			manager.close();
+		}
+	
+	}
+	
 
 	void listar() {
 		EntityManager manager = JPAUtil.getEntityManager();
@@ -287,7 +317,7 @@ public class DlgOrdenSoporte extends JDialog implements ActionListener {
 				imprimir("Nro de orden......: "+ ordenSoporte.getNroOrden());
 				imprimir("Fecha de registro.: "+ ordenSoporte.getFechaRegistro());
 				imprimir("Técnico...........: "+ tecnico.getNombre() + " especialista en "+ tecnico.getEspecialidadDescripcion());
-				imprimir("Cliente...........: "+ cliente.getRuc() + " - "+ cliente.getRazonSocialre());
+				imprimir("Cliente...........: "+ cliente.getRuc() + " - "+ cliente.getRazonSocial());
 				imprimir("Monto.............: "+ "S/" + ordenSoporte.getMonto());
 				imprimir("Detalle incidencia: "+  ordenSoporte.getDetalleIncidencia());
 				imprimir("-------------------------------------\n");
@@ -299,7 +329,28 @@ public class DlgOrdenSoporte extends JDialog implements ActionListener {
 	}
 
 	void adicionar() {
+		String detalleIncidencia = txtDetalleIncidencia.getText();
+		Tecnico tecnico = (Tecnico) cboTecnicos.getSelectedItem();
+		Cliente cliente = (Cliente) cboClientes.getSelectedItem();
+		Double monto = Double.parseDouble(txtMonto.getText());
 		
+		EntityManager manager = JPAUtil.getEntityManager();
+		try {
+			OrdenSoporte ordenSoporte = new OrdenSoporte(null, null , tecnico, cliente, monto, detalleIncidencia  );
+			manager.getTransaction().begin();
+			manager.persist(ordenSoporte);
+			manager.getTransaction().commit();
+			
+			mensajeInfo("Orden de soporte registrada");
+			limpiar();
+			
+		}catch(Exception e){
+			mensajeError("Hubo un error en la transacción");
+			e.printStackTrace();
+			
+		} finally {
+			manager.close();
+		}
 	}
 
 	void consultar() {
