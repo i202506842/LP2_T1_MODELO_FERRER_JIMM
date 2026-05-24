@@ -8,6 +8,7 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
 
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -15,12 +16,13 @@ import lombok.Setter;
 @Table(name = "tbl_tecnico")
 @Getter
 @Setter
-
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 
 public class Tecnico {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "id_Tecnico")
+	@EqualsAndHashCode.Include
 	private Integer idTecnico;
 	
 	@Column(name = "nombre")
